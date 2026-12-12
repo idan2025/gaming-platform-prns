@@ -218,11 +218,7 @@ fn passes_filter(
             return false;
         }
     }
-    if f.dedicated_only && !rec.flags.dedicated {
-        return false;
-    }
-
-    true
+    !f.dedicated_only || rec.flags.dedicated
 }
 
 fn player_count(row: &DiscoveredServer) -> Option<u8> {

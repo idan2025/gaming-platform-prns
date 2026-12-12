@@ -98,9 +98,8 @@ quietly break:
   class `help` (the `?` tooltip). Caught by
   `another_site_cannot_drive_a_loopback_node_through_a_browser`.
 - **`cargo audit` runs on both lockfiles** (`.github/workflows/audit.yml`, daily
-  and on lockfile changes). The launcher's zip 4, inside the Tauri updater, is
-  ignored with its reason in the workflow: it extracts only an update whose
-  signature has verified.
+  and on lockfile changes). Nothing is ignored since tauri-plugin-updater 2.14
+  moved to zip 9 (2026-12-12); an ignore needs its reason in the workflow.
 - **An index admin is the hosting file's or granted by an admin**
   (`platform-index/src/admins.rs`, `index-admins.json` beside the hosting
   file). Asking grants nothing; only an identity that is already an admin

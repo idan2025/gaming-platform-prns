@@ -9,17 +9,18 @@ next to the dependency.
 | | |
 | --- | --- |
 | Fork | `https://github.com/idan2025/Prns` (fork of `KenAKAFrosty/Prns`) |
-| Branch | `platform/main-2026-10-06` |
-| Rev | `fe63af994562016747be050c2d93078c3daf9bee` |
-| Base | upstream **`main` at `d2c799d9a`** (untagged: `v0.3.7-hotfix.5-1536-gd2c799d9a`; crates report `0.3.8`) |
+| Branch | `platform/main-2026-12-12` |
+| Rev | `9a09b112b70abad8951fc46749c80bae6cea4b87` |
+| Base | upstream **`main` at `04ecaef60`** (`v0.3.8-hotfix.1` plus website-deploy commits; crates report `0.3.8`) |
 | Declared in | `Cargo.toml` `[workspace.dependencies]` |
 
 **The platform and `svencoop-prns` no longer run the same engine tree.** The
 standalone app's vendored copy (`/home/pi/svencoop-prns-clone/vendor`) is still
 upstream `v0.3.7` plus the two patches below; the platform moved to
-`hotfix.5` on 2026-09-23 and to untagged upstream `main` on 2026-10-06. The old
-pins (`platform/0.3.7` at `33f0a839`, `platform/0.3.7-hotfix.5` at `71e02528`)
-are kept on the fork so those trees stay reproducible.
+`hotfix.5` on 2026-09-23, to untagged upstream `main` on 2026-10-06, and to
+`main` past `v0.3.8-hotfix.1` on 2026-12-12. The old pins (`platform/0.3.7` at
+`33f0a839`, `platform/0.3.7-hotfix.5` at `71e02528`, `platform/main-2026-10-06`
+at `fe63af99`) are kept on the fork so those trees stay reproducible.
 
 That makes the wire-compatibility requirement in `PLAN.md` §5 something to
 *measure*, not something inherited. It was measured before the move, with the
@@ -33,17 +34,20 @@ over a TCP interface, with a UDP echo server standing in for the game:
 | platform (`hotfix.5`) | v0.1.10 (`v0.3.7`) | yes | all three |
 | v0.1.10 (`v0.3.7`) | platform (`main` `fe63af99`) | yes | all three |
 | platform (`main` `fe63af99`) | v0.1.10 (`v0.3.7`) | yes | all three |
+| v0.1.10 (`v0.3.7`) | platform (`main` `9a09b112`) | yes | all three |
+| platform (`main` `9a09b112`) | v0.1.10 (`v0.3.7`) | yes | all three |
 
 (The `fe63af99` rows were run 2026-10-06, `sc-rns-bridge` built from
 `svencoop-prns-clone` at `1efb4a5`, whose `src/` and `vendor/` are unchanged
-since `v0.1.10`.)
+since `v0.1.10`. The `9a09b112` rows were run 2026-12-12 from the same
+`1efb4a5`.)
 
 No test in `cargo test` crosses engine versions, so **repeat that run before
 every pin move** — a green suite on one engine proves nothing about the other.
 
 ## What the fork adds
 
-One commit on top of upstream `main` (`d2c799d9a`). It began as an unrecorded edit inside
+One commit on top of upstream `main` (`04ecaef60`). It began as an unrecorded edit inside
 the vendored copy in `svencoop-prns` (`c9ec90b` and earlier); as a real commit it
 rebases onto a future Prns release with conflicts shown instead of silently
 lost.
@@ -165,6 +169,23 @@ commit rather than a tag; the branch is named for the date instead.
 - Nothing else: `cargo test`, clippy, `scripts/live_roundtrip.py`, the launcher
   (`cargo check` in `launcher/src-tauri`) and the cross-engine run above all
   passed without further change.
+
+### What moving to `main` past `v0.3.8-hotfix.1` cost (2026-12-12)
+
+Upstream's 41 commits since `d2c799d9a` change no source in the crates we
+build (`prns-core`, `prns-runtime`, `prns-interfaces/impls/tokio`,
+`personal-rns`): they are Heltec V3 firmware, release tooling, the website, and
+dependency bumps. The link-cap commit cherry-picked without a conflict.
+
+- **Minimum Rust 1.96.** `prns-interfaces-tokio` now declares
+  `rust-version = "1.96"` (`prns-core` 1.95), so ours moved from 1.90 to 1.96
+  in `Cargo.toml` and `launcher/src-tauri/Cargo.toml`. CI and the Dockerfile
+  build on the latest stable, so nothing else changed.
+- **`rustls` 0.23.46** is upstream's advisory floor; all three of our
+  lockfiles already had it. The lockfiles changed only in the engine's rev.
+- Nothing else: `cargo test`, clippy, `scripts/live_roundtrip.py`, the
+  launcher (`cargo check`), the hosted overlay's agent and index tests, and
+  the cross-engine run above all passed.
 
 ## Offline builds
 

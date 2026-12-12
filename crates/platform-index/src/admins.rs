@@ -124,7 +124,7 @@ impl AdminStore {
     /// Every request, newest first.
     pub fn requests(&self) -> Vec<AdminRequest> {
         let mut list = self.lock().requests.clone();
-        list.sort_by(|a, b| b.created_unix.cmp(&a.created_unix));
+        list.sort_by_key(|a| std::cmp::Reverse(a.created_unix));
         list
     }
 

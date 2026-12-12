@@ -134,7 +134,7 @@ static LINKS: Mutex<Option<OpenLinks>> = Mutex::new(None);
 /// Seeds heard on the mesh by any node in this process, newest first.
 pub fn heard() -> Vec<HeardRepo> {
     let mut v = HEARD.lock().unwrap_or_else(|e| e.into_inner()).clone();
-    v.sort_by(|a, b| b.last_seen.cmp(&a.last_seen));
+    v.sort_by_key(|a| std::cmp::Reverse(a.last_seen));
     v
 }
 
