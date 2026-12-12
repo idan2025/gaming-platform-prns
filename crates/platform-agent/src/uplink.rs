@@ -56,7 +56,7 @@ use tracing::{debug, info, warn};
 use platform_auth::{Authenticator, ChallengeResponse, Session};
 
 use crate::agent::Agent;
-use crate::config::UplinkConfig;
+use crate::config::{AgentConfig, UplinkConfig};
 use crate::uplink_wire::*;
 
 /// How often the agent re-announces its control destination.
@@ -643,6 +643,15 @@ pub fn control_address_of(config: &UplinkConfig) -> Result<(IdentityHash, Destin
     addresses_of(&secret)
 }
 
+/// An uplink that trusts no index refuses every caller. On a node an index
+/// should drive that is a mistake worth a warning. A node with a
+/// `[controller]` needs an `[uplink]` for its identity alone (it signs in to
+/// the controller with it, `config.rs`), and nothing drives it over the
+/// uplink, so an empty list there is the setup, not a fault.
+pub fn untrusting_uplink_is_expected(config: &AgentConfig) -> bool {
+    config.controller.is_some()
+}
+
 pub async fn start(agent: Arc<Agent>, config: UplinkConfig) -> Result<AgentUplinkNode> {
     let secret = load_or_create_identity_secret(&config.identity_secret_path)
         .map_err(|e| anyhow!("loading agent identity: {e}"))?;
@@ -653,6 +662,7 @@ pub async fn start(agent: Arc<Agent>, config: UplinkConfig) -> Result<AgentUplin
         .iter()
         .map(|h| parse_identity_hash(h))
         .collect::<Result<_>>()?;
+    let untrusting_is_expected = untrusting_uplink_is_expected(agent.config());
 
     let state = Arc::new(UplinkState {
         agent,
@@ -765,7 +775,14 @@ pub async fn start(agent: Arc<Agent>, config: UplinkConfig) -> Result<AgentUplin
         "agent uplink answering over Reticulum"
     );
     if config.trusted_indexes.is_empty() {
-        warn!("agent uplink has no trusted indexes; every caller is refused");
+        if untrusting_is_expected {
+            info!(
+                "agent uplink trusts no index: this node signs in to its controller with the \
+                 uplink's identity, and no index drives it over the uplink"
+            );
+        } else {
+            warn!("agent uplink has no trusted indexes; every caller is refused");
+        }
     }
     Ok(AgentUplinkNode {
         destination: destination_hash,
