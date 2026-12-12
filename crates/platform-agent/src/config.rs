@@ -1028,4 +1028,19 @@ cpus = 1.5
         assert!(AgentConfig::parse(&with_uplink("http://idx.example.org", id)).is_err());
         assert!(AgentConfig::parse(&with_uplink("https://idx.example.org", "NOT-HEX")).is_err());
     }
+
+    #[test]
+    fn an_untrusting_uplink_is_a_warning_only_where_an_index_should_drive_the_node() {
+        let base = "data_root = \"/var/lib/x\"\n[port_range]\nstart = 27100\nend = 27199\n\
+                    [uplink]\nidentity_secret_path = \"/var/lib/x/id\"\ntrusted_indexes = []\n";
+        let worker = AgentConfig::parse(base).unwrap();
+        assert!(!crate::uplink::untrusting_uplink_is_expected(&worker));
+
+        let controller_node = AgentConfig::parse(&format!(
+            "{base}[controller]\nurl = \"https://idx.example.org\"\n\
+             identity = \"a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6\"\n"
+        ))
+        .unwrap();
+        assert!(crate::uplink::untrusting_uplink_is_expected(&controller_node));
+    }
 }
