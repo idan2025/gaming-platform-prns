@@ -10,7 +10,7 @@ exclude = ["launcher/src-tauri"]
 # useful question is "which release is that", not "which crate".
 version = "0.2.46"
 edition = "2021"
-rust-version = "1.90"
+rust-version = "1.96"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/idan2025/gaming-platform-prns"
 
@@ -19,8 +19,8 @@ repository = "https://github.com/idan2025/gaming-platform-prns"
 # published personal-rns does not carry the link-MTU patch the platform needs
 # (ENGINE.md "What the fork adds").
 [workspace.dependencies]
-personal-rns = { git = "https://github.com/idan2025/Prns.git", rev = "fe63af994562016747be050c2d93078c3daf9bee" }
-prns-core = { git = "https://github.com/idan2025/Prns.git", rev = "fe63af994562016747be050c2d93078c3daf9bee" }
+personal-rns = { git = "https://github.com/idan2025/Prns.git", rev = "9a09b112b70abad8951fc46749c80bae6cea4b87" }
+prns-core = { git = "https://github.com/idan2025/Prns.git", rev = "9a09b112b70abad8951fc46749c80bae6cea4b87" }
 
 [profile.release]
 codegen-units = 1
