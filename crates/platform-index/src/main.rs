@@ -209,10 +209,16 @@ async fn main() -> Result<()> {
     // operator noticed. The sweep is cheap (one listing per node) and its
     // interval is not the timeout: it decides how late a reap can be, not
     // whether one happens.
+    //
+    // The first sweep is one interval after start, not at once: a node behind
+    // a hub is reached only after this index has heard its announce (up to the
+    // agent's 30 s), so a sweep at start asked every remote node, timed out,
+    // and warned "node did not answer" about nodes that were fine.
     if state.hosting.is_some() {
         let reaper_state = state.clone();
         tokio::spawn(async move {
-            let mut ticker = tokio::time::interval(REAP_INTERVAL);
+            let mut ticker =
+                tokio::time::interval_at(tokio::time::Instant::now() + REAP_INTERVAL, REAP_INTERVAL);
             loop {
                 ticker.tick().await;
                 let Some(hosting) = &reaper_state.hosting else { break };
