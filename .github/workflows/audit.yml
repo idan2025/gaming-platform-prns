@@ -39,14 +39,5 @@ jobs:
         run: cargo audit
       - name: Launcher
         working-directory: launcher/src-tauri
-        # zip 4.x, pulled in by tauri-plugin-updater: RUSTSEC-2026-0367,
-        # -0368, -0369 and -0429 are in `ZipArchive::extract` and
-        # `ZipStreamReader::extract`, which the updater runs only on an update
-        # whose minisign signature has already verified against the key in
-        # `tauri.conf.json`. Drop these once the updater moves to zip 9.
-        run: >
-          cargo audit
-          --ignore RUSTSEC-2026-0367
-          --ignore RUSTSEC-2026-0368
-          --ignore RUSTSEC-2026-0369
-          --ignore RUSTSEC-2026-0429
+        # tauri-plugin-updater 2.14 moved to zip 9, so the zip 4 ignores are gone.
+        run: cargo audit
