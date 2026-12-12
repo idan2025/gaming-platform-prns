@@ -125,7 +125,7 @@ impl RegionRequests {
     /// Every request, newest first.
     pub fn all(&self) -> Vec<RegionRequest> {
         let mut list = self.lock().clone();
-        list.sort_by(|a, b| b.created_unix.cmp(&a.created_unix));
+        list.sort_by_key(|a| std::cmp::Reverse(a.created_unix));
         list
     }
 
